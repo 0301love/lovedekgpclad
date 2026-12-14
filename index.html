@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071b1c">
+  <meta name="description" content="一棵可以点亮的圣诞树，祝你圣诞快乐。">
+  <title>给你一棵圣诞树 🎄</title>
+  <style>
+    :root { color-scheme: dark; --gold: #f6d990; --cream: #fff8e7; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      min-height: 100svh; overflow: hidden; position: relative; display: grid; place-items: center;
+      padding: max(24px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+      background: radial-gradient(ellipse at 50% 43%, #173b36 0%, #0c2929 38%, #07191e 78%, #06141a 100%);
+      color: var(--cream); font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .28; background-image: radial-gradient(#d9f0e6 0.7px, transparent .8px); background-size: 47px 53px; mask-image: linear-gradient(#000, transparent 82%); }
+    #snow { position: fixed; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    main { position: relative; z-index: 1; width: min(100%, 430px); text-align: center; display: flex; flex-direction: column; align-items: center; }
+    .eyebrow { color: #d9c998; letter-spacing: .28em; font-size: 10px; margin: 0 0 9px; opacity: .86; }
+    h1 { font-family: Georgia, "Songti SC", serif; font-weight: 400; letter-spacing: .09em; font-size: clamp(27px, 8vw, 36px); margin: 0; text-shadow: 0 2px 22px #ffe8a133; }
+    .wish { color: #dfdfca; font-family: Georgia, "Songti SC", serif; font-size: 14px; letter-spacing: .16em; margin: 9px 0 4px; }
+    .tree-wrap { width: min(83vw, 340px); height: min(70vh, 490px); min-height: 360px; max-height: 490px; position: relative; margin: 0 auto -4px; filter: drop-shadow(0 18px 26px #020e0c66); }
+    .tree { position: absolute; inset: 0; }
+    .branch { position: absolute; left: 50%; transform: translateX(-50%); width: 0; height: 0; filter: drop-shadow(0 5px 5px #03130f88); }
+    .branch.one { top: 7%; border-left: 29px solid transparent; border-right: 29px solid transparent; border-bottom: 86px solid #28704d; }
+    .branch.two { top: 19%; border-left: 57px solid transparent; border-right: 57px solid transparent; border-bottom: 113px solid #1e6345; }
+    .branch.three { top: 34%; border-left: 84px solid transparent; border-right: 84px solid transparent; border-bottom: 131px solid #18583e; }
+    .branch.four { top: 51%; border-left: 111px solid transparent; border-right: 111px solid transparent; border-bottom: 143px solid #144c38; }
+    .branch::after { content: ""; position: absolute; height: 1px; background: #a1bf7550; left: -50px; right: -50px; bottom: -5px; }
+    .trunk { position: absolute; top: 81%; left: 50%; transform: translateX(-50%); height: 13%; width: 34px; background: linear-gradient(90deg,#50311d,#8c5831 52%,#5b3822); border-radius: 2px 2px 5px 5px; }
+    .star { position: absolute; z-index: 2; top: 0; left: 50%; transform: translateX(-50%); color: #ffe8a0; font-size: 43px; line-height: 1; text-shadow: 0 0 9px #ffe5a9, 0 0 25px #ffd86f, 0 0 48px #ffd86f88; animation: star-glow 2.4s ease-in-out infinite; }
+    .garland { position: absolute; z-index: 1; inset: 10% 7% 13%; overflow: hidden; }
+    .garland svg { width: 100%; height: 100%; overflow: visible; }
+    .wire { fill: none; stroke: #d2ad5a; stroke-width: 1.5; stroke-linecap: round; opacity: .86; }
+    .bulb { filter: drop-shadow(0 0 4px currentColor); animation: twinkle 1.8s ease-in-out infinite alternate; }
+    .ornaments { position: absolute; z-index: 3; inset: 7% 12% 12%; }
+    .bauble { position: absolute; display: grid; place-items: center; border: 1px solid #fff9d077; border-radius: 50%; width: var(--size); height: var(--size); color: #fff8df; font-size: calc(var(--size) * .48); line-height: 1; cursor: pointer; padding: 0; background: radial-gradient(circle at 32% 27%, #ffffffa8, transparent 20%), radial-gradient(circle at 35% 32%, var(--shine), var(--color) 60%, #15251e 125%); box-shadow: inset -3px -4px 6px #0005, 0 1px 8px color-mix(in srgb, var(--color), transparent 42%); transition: transform .2s, filter .2s; -webkit-tap-highlight-color: transparent; }
+    .bauble:active { transform: scale(1.2); }
+    .bauble:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+    .bauble::before { content: ""; position: absolute; top: -4px; left: 42%; width: 6px; height: 5px; border: 1px solid #d9bd78; border-radius: 2px 2px 0 0; background: #b79048; }
+    .bauble.is-lit { filter: brightness(1.55) drop-shadow(0 0 10px var(--color)); }
+    .gift-row { display: flex; justify-content: center; align-items: flex-end; gap: 9px; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 86%; height: 60px; }
+    .gift { height: var(--h); width: var(--w); position: relative; border-radius: 2px 2px 4px 4px; background: linear-gradient(100deg,var(--gift),color-mix(in srgb,var(--gift),white 16%),var(--gift)); box-shadow: 0 7px 13px #0004; }
+    .gift::before { content: ""; position: absolute; left: 45%; height: 100%; width: 11%; background: var(--ribbon); }
+    .gift::after { content: ""; position: absolute; width: 27px; height: 11px; left: 50%; top: -8px; transform: translateX(-50%); border: 2px solid var(--ribbon); border-radius: 50% 50% 0 50%; }
+    .controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 9px; }
+    .button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 17px; border: 1px solid #d8bd756d; border-radius: 999px; background: #102d29c9; color: #fff5dc; font: inherit; font-size: 13px; letter-spacing: .04em; cursor: pointer; backdrop-filter: blur(8px); transition: background .2s, transform .2s; }
+    .button:active { transform: scale(.97); background: #224b3f; }
+    .tip { color: #becdbd; font-size: 11px; letter-spacing: .05em; margin: 12px 0 0; opacity: .8; }
+    .intro .branch { transform: translateX(-50%) scaleY(0); transform-origin: center bottom; opacity: 0; animation: grow-branch .75s cubic-bezier(.18,.72,.25,1) forwards; }
+    .intro .branch.one { animation-delay: .25s; }
+    .intro .branch.two { animation-delay: .56s; }
+    .intro .branch.three { animation-delay: .87s; }
+    .intro .branch.four { animation-delay: 1.18s; }
+    .intro .trunk { transform: translateX(-50%) scaleY(0); transform-origin: center top; animation: grow-trunk .42s ease-out 1.12s forwards; }
+    .intro .star { opacity: 0; animation: star-arrive .7s cubic-bezier(.2,.9,.3,1.3) 1.75s forwards, star-glow 2.4s ease-in-out 2.45s infinite; }
+    .intro .garland { opacity: 0; animation: garland-arrive .65s ease 1.65s forwards; }
+    .intro .wire { stroke-dasharray: 1100; stroke-dashoffset: 1100; animation: draw-garland 1.3s ease 1.7s forwards; }
+    .intro .bulb { opacity: 0; animation: bulb-arrive .35s ease calc(2.15s + var(--twinkle-delay, 0s)) forwards, twinkle 1.8s ease-in-out 2.5s infinite alternate; }
+    .intro .bauble { transform: scale(.1); opacity: 0; animation: ornament-arrive .42s cubic-bezier(.2,.9,.3,1.4) var(--pop-delay, 2s) forwards; }
+    .intro .gift { transform: translateY(22px) scale(.75); opacity: 0; animation: gift-arrive .5s cubic-bezier(.2,.8,.3,1.2) var(--gift-delay, 2.15s) forwards; }
+    .intro .controls, .intro .tip { opacity: 0; animation: fade-up .55s ease 2.55s forwards; }
+    .intro .eyebrow, .intro h1, .intro .wish { opacity: 0; animation: fade-up .6s ease .15s forwards; }
+    @keyframes grow-branch { to { transform: translateX(-50%) scaleY(1); opacity: 1; } }
+    @keyframes grow-trunk { to { transform: translateX(-50%) scaleY(1); } }
+    @keyframes star-arrive { 0% { opacity: 0; transform: translateX(-50%) scale(.1) rotate(-35deg); } 75% { opacity: 1; transform: translateX(-50%) scale(1.25) rotate(8deg); } 100% { opacity: 1; transform: translateX(-50%) scale(1) rotate(0); } }
+    @keyframes garland-arrive { to { opacity: 1; } }
+    @keyframes draw-garland { to { stroke-dashoffset: 0; } }
+    @keyframes bulb-arrive { to { opacity: 1; } }
+    @keyframes ornament-arrive { to { transform: scale(1); opacity: 1; } }
+    @keyframes gift-arrive { to { transform: translateY(0) scale(1); opacity: 1; } }
+    @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes star-glow { 50% { transform: translateX(-50%) scale(1.09); filter: brightness(1.2); } }
+    @keyframes twinkle { from { opacity: .48; } to { opacity: 1; } }
+    @media (max-height: 720px) { .tree-wrap { height: min(65vh, 415px); min-height: 315px; } .wish { margin-top: 5px; } .tip { margin-top: 7px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <main id="scene">
+    <p class="eyebrow">MERRY CHRISTMAS · 2026</p>
+    <h1>给你一棵圣诞树</h1>
+    <p class="wish">愿平安与欢喜，常伴你左右</p>
+    <div class="tree-wrap" id="tree" aria-label="一棵装饰着彩灯和礼物的圣诞树">
+      <div class="tree">
+        <div class="star" aria-hidden="true">★</div>
+        <div class="branch one"></div><div class="branch two"></div><div class="branch three"></div><div class="branch four"></div>
+        <div class="garland" aria-hidden="true"><svg viewBox="0 0 260 360" preserveAspectRatio="none"><path class="wire" d="M91 28 C168 55 218 69 197 94 C174 122 74 113 57 149 C39 185 187 184 206 222 C226 260 61 252 50 290 C42 318 120 325 150 337"/><g id="bulbs"></g></svg></div>
+        <div class="ornaments" id="ornaments"></div>
+        <div class="trunk"></div>
+        <div class="gift-row" aria-hidden="true"><div class="gift" style="--h:31px;--w:44px;--gift:#a43539;--ribbon:#f1d58b"></div><div class="gift" style="--h:41px;--w:54px;--gift:#d1a64e;--ribbon:#fff0cf"></div><div class="gift" style="--h:26px;--w:38px;--gift:#315b50;--ribbon:#d4b25e"></div></div>
+      </div>
+    </div>
+    <div class="controls"><button class="button" id="lights" type="button">✨ 关掉彩灯</button><button class="button" id="share" type="button">↗ 分享祝福</button></div>
+    <p class="tip">点一点树上的装饰球，许下你的圣诞心愿</p>
+  </main>
+  <script>
+    const colors = ["#e84d52", "#efc755", "#58a9b2", "#e8ece0", "#c46c9b"];
+    const bulbPoints = [[99,31],[118,38],[137,45],[157,51],[177,58],[195,67],[199,83],[181,91],[159,96],[137,99],[115,101],[94,103],[74,110],[59,124],[57,143],[77,151],[99,155],[122,157],[146,159],[169,164],[190,174],[204,190],[197,207],[176,214],[154,218],[131,219],[108,220],[85,223],[64,232],[51,246],[56,262],[78,268],[101,272],[125,273],[148,275],[170,281],[185,293],[175,306],[154,312],[133,314],[112,315],[94,322],[105,334],[129,339],[150,341]];
+    const bulbs = document.querySelector("#bulbs");
+    bulbPoints.forEach(([cx, cy], i) => { const c = colors[i % colors.length]; bulbs.insertAdjacentHTML("beforeend", `<circle class="bulb" cx="${cx}" cy="${cy}" r="2.8" fill="${c}" color="${c}" style="--twinkle-delay:${(i % 7) * .07}s;animation-delay:${(i % 7) * -.23}s"/>`); });
+
+    const baubles = [
+      ["50%","18%",24,0], ["30%","30%",19,1], ["68%","34%",22,2], ["43%","43%",17,3], ["77%","49%",19,0],
+      ["21%","53%",22,2], ["55%","58%",24,1], ["37%","66%",19,0], ["73%","72%",24,3], ["18%","75%",18,1],
+      ["51%","82%",21,2], ["84%","61%",15,4], ["61%","25%",15,4], ["31%","85%",15,3]
+    ];
+    const ornamentBox = document.querySelector("#ornaments");
+    baubles.forEach(([left, top, size, colorIndex], i) => {
+      const button = document.createElement("button"); button.type = "button"; button.className = "bauble";
+      button.setAttribute("aria-label", "点亮圣诞装饰球");
+      button.style.cssText = `left:${left};top:${top};--size:${size}px;--color:${colors[colorIndex]};--shine:${colors[colorIndex]}cc;--pop-delay:${1.82 + i * .075}s`;
+      button.addEventListener("click", () => { button.classList.toggle("is-lit"); button.textContent = button.classList.contains("is-lit") ? "✦" : ""; burstFrom(button); });
+      ornamentBox.append(button);
+    });
+
+    let lightsOn = true;
+    document.querySelector("#lights").addEventListener("click", event => {
+      lightsOn = !lightsOn; document.querySelector(".garland").style.opacity = lightsOn ? "1" : ".16";
+      document.querySelectorAll(".bulb").forEach(bulb => bulb.style.opacity = lightsOn ? "" : ".12");
+      event.currentTarget.textContent = lightsOn ? "✨ 关掉彩灯" : "✨ 点亮彩灯";
+    });
+    document.querySelector("#share").addEventListener("click", async event => {
+      const data = { title: document.title, text: "送你一棵圣诞树，愿你平安喜乐，圣诞快乐！", url: location.href };
+      try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.text + " " + data.url); event.currentTarget.textContent = "✓ 祝福已复制"; setTimeout(() => event.currentTarget.textContent = "↗ 分享祝福", 1800); } } catch (_) { /* 用户关闭分享面板 */ }
+    });
+
+    const canvas = document.querySelector("#snow"), ctx = canvas.getContext("2d"); let flakes = [], particles = [], width = 0, height = 0;
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reducedMotion) document.body.classList.add("intro");
+    function resize() { const dpr = Math.min(devicePixelRatio || 1, 2); width = innerWidth; height = innerHeight; canvas.width = width * dpr; canvas.height = height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); flakes = Array.from({length: Math.min(95, Math.floor(width / 4))}, () => ({x: Math.random()*width,y:Math.random()*height,r:.7+Math.random()*2.1,v:.35+Math.random()*1.05,s:Math.random()*Math.PI*2,a:.2+Math.random()*.58})); }
+    function addParticle(x, y, options = {}) { particles.push({x, y, vx:options.vx ?? (Math.random() - .5) * 1.3, vy:options.vy ?? (Math.random() - .5) * 1.3, targetX:options.targetX, targetY:options.targetY, life:options.life ?? 55, maxLife:options.life ?? 55, size:options.size ?? 1 + Math.random() * 2.2, color:options.color ?? colors[Math.floor(Math.random() * colors.length)], gather:options.gather ?? false, spin:Math.random() * Math.PI * 2}); }
+    function burstAt(x, y, amount = 20) { for (let i = 0; i < amount; i++) { const angle = Math.random() * Math.PI * 2, speed = .7 + Math.random() * 2.7; addParticle(x, y, {vx:Math.cos(angle)*speed, vy:Math.sin(angle)*speed, life:32+Math.random()*30, size:1.2+Math.random()*2.4, color:Math.random() > .3 ? "#ffe8a0" : colors[Math.floor(Math.random()*colors.length)]}); } }
+    function burstFrom(element) { const rect = element.getBoundingClientRect(); burstAt(rect.left + rect.width/2, rect.top + rect.height/2, 18); }
+    function startTreeGlow() { const rect = document.querySelector("#tree").getBoundingClientRect(); for (let i=0;i<105;i++) { const t=.08+Math.random()*.78, spread=rect.width*.36*t, targetX=rect.left+rect.width/2+(Math.random()*2-1)*spread, targetY=rect.top+rect.height*(.08+t*.72); addParticle(Math.random()*width, height+Math.random()*90, {targetX,targetY,life:145+Math.random()*40,size:1+Math.random()*2.4,color:Math.random()>.4?"#ffe8a0":colors[Math.floor(Math.random()*colors.length)],gather:true}); } }
+    function drawParticles() { particles = particles.filter(p => p.life > 0); for (const p of particles) { if (p.gather) { p.x += (p.targetX-p.x)*.045; p.y += (p.targetY-p.y)*.045; } else { p.x += p.vx; p.y += p.vy; p.vx *= .985; p.vy *= .985; } p.life--; const fade=Math.min(1,p.life/18,p.gather?1:(p.maxLife-p.life)/7); ctx.globalAlpha=Math.max(0,fade)*(.65+.35*Math.sin((p.spin+=.16)*2)); ctx.fillStyle=p.color; ctx.shadowColor=p.color; ctx.shadowBlur=p.size*5; ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fill(); } ctx.shadowBlur=0; ctx.globalAlpha=1; }
+    function snow() { ctx.clearRect(0,0,width,height); for (const f of flakes) { f.y += f.v; f.x += Math.sin(f.s += .008) * .28; if (f.y > height + 4) { f.y = -4; f.x = Math.random()*width; } ctx.globalAlpha = f.a; ctx.fillStyle = "#fff7dc"; ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill(); } ctx.globalAlpha = 1; drawParticles(); requestAnimationFrame(snow); }
+    addEventListener("resize", resize, {passive:true}); resize(); snow();
+    if (!reducedMotion) { startTreeGlow(); setTimeout(() => { document.body.classList.remove("intro"); }, 3600); setTimeout(() => { const star=document.querySelector(".star").getBoundingClientRect(); burstAt(star.left+star.width/2,star.top+star.height/2,42); }, 2250); }
+  </script>
+</body>
+</html>
+
