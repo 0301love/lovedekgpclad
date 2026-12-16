@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081830">
+<link rel="icon" href="data:,">
+<title>送你一棵圣诞树 · 雪夜里的祝福</title>
+<meta name="description" content="雪落松林，星灯点亮。转一转圣诞树，收下你的圣诞祝福。">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#0b2144;color:#fff;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+main{position:relative;height:100%;isolation:isolate;user-select:none;-webkit-user-select:none}
+#valley{position:absolute;inset:0;background:center/100% 100% url(night.webp)}
+@media(min-aspect-ratio:1/1){#valley{background-image:url(valley.webp)}}
+#stage,#fx,#model{position:absolute;inset:0;width:100%;height:100%}
+#stage{touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+#fx,header{pointer-events:none}
+header{position:absolute;top:max(3.2%,env(safe-area-inset-top));text-align:center;left:0;right:0}
+h1{margin:0}
+h1 img{display:block;width:min(80vw,47vh);height:auto;margin:auto;filter:drop-shadow(0 2px 5px #47270eaa) drop-shadow(0 0 15px #ffca6544)}
+p{margin:0}
+#blessing{display:flex;justify-content:center;align-items:center;gap:1em;font-family:"Songti SC",SimSun,serif;color:#fff2d5;font-size:clamp(12px,1.85vh,18px);letter-spacing:.21em;text-shadow:0 1px 5px #0a2240;line-height:1.6}
+#blessing:before,#blessing:after{content:"";width:2.8em;height:1px;background:linear-gradient(90deg,transparent,#e3ba75)}
+#blessing:after{transform:rotate(180deg)}
+footer{position:absolute;bottom:max(3.1%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);text-align:center}
+nav{display:flex;justify-content:center;background:linear-gradient(130deg,#173857ec,#10233fe6);border:1px solid #e1f1ff99;box-shadow:0 6px 22px #0b224757,inset 0 1px #ffffff18;border-radius:34px;padding:3px 8px;backdrop-filter:blur(12px)}
+button{position:relative;color:#fff;background:none;cursor:pointer;border:none;font:inherit;font-size:13px;letter-spacing:.07em;padding:0;min-height:44px;width:min(21vw,102px);display:flex;gap:6px;justify-content:center;align-items:center;white-space:nowrap}
+button+button:before{position:absolute;left:0;content:"";height:15px;width:1px;background:#ffffff30}
+button:active{transform:scale(.94)}
+button:focus-visible{outline:2px solid #ffe2a2;border-radius:22px}
+button canvas{width:20px;height:20px}
+button[aria-pressed=true]{color:#ffe2a2}
+button[aria-pressed=false]{color:#c1d2e4}
+#notice{font-size:12px;font-weight:500;letter-spacing:.08em;margin:0 auto 1.2vh;white-space:nowrap;color:#102a4d;text-shadow:0 0 6px #fff,0 0 2px #fff}
+#notice.long{background:#0b2344ee;color:white;text-shadow:none;border-radius:14px;white-space:normal;padding:10px}
+#copy{display:none;margin:5px auto;width:100%;font-size:16px}
+@media(max-height:610px){
+  #notice{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:5px}
+  footer{bottom:1%}
+  nav{padding-block:0}
+  button{min-height:40px}
+  #blessing{font-size:11px}
+}
+@media(max-height:460px){
+  footer{left:auto;transform:none;right:2%;bottom:5%}
+  nav{flex-direction:column;border-radius:20px;padding:6px}
+  button{width:64px}
+  button+button:before{display:none}
+  #notice{display:none}
+  #notice.long{display:block;left:auto;right:0;transform:none;width:200px}
+  #blessing{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+  <div id="valley"></div>
+  <div id="stage" role="img" aria-label="雪地里的立体圣诞树，树下有礼物和两位雪人。左右拖动可以转动圣诞树。"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <header>
+    <h1><img src="title.png" alt="Merry Christmas" draggable="false"></h1>
+    <p id="blessing">愿你岁岁平安，所遇皆暖</p>
+  </header>
+  <footer>
+    <p id="notice" role="status">左右滑动转动圣诞树 · 轻点许愿</p>
+    <input id="copy" readonly aria-label="网页链接">
+    <nav aria-label="雪景控制">
+      <button id="snow" aria-pressed="true" aria-label="降雪"><canvas></canvas>降雪</button>
+      <button id="lights" aria-pressed="true" aria-label="彩灯"><canvas></canvas>彩灯</button>
+      <button id="replay"><canvas></canvas>重播</button>
+      <button id="share"><canvas></canvas>分享</button>
+    </nav>
+  </footer>
+</main>
+<script src="three.min.js"></script>
+<script src="winter.js"></script>
+</body>
+</html>
